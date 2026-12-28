@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyInvoice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#e6ece8;color:#17231d;font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;background:#fff;padding:24px;border-top:8px solid #1f6b4a}
+h1{margin:0 0 16px;font:600 2rem Georgia,serif}
+label{display:block;font-size:.85rem;color:#506158}
+input,textarea{width:100%;padding:8px;border:1px solid #b9c6be;font:inherit;background:#fff;color:inherit}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 60px 90px 36px;gap:6px;margin-bottom:6px}
+button{padding:8px 14px;border:1px solid #1f6b4a;background:#fff;color:#1f6b4a;font:inherit;cursor:pointer}
+button.main{background:#1f6b4a;color:#fff}
+#total{text-align:right;font:600 1.6rem Georgia,serif;border-top:2px solid #17231d;padding-top:8px}
+@media print{body{background:#fff;padding:0}button{display:none}input,textarea{border:0;padding:2px 0;resize:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Invoice</h1>
+<div class="two">
+<label>From<textarea rows="3" placeholder="Your name and contact"></textarea></label>
+<label>Bill to<textarea rows="3" placeholder="Client name and contact"></textarea></label>
+<label>Invoice number<input value="001"></label>
+<label>Date<input type="date" id="date"></label>
+<label>Currency<input id="cur" value="USD"></label>
+</div>
+<div class="row"><label>Item</label><label>Qty</label><label>Price</label></div>
+<div id="items"></div>
+<button id="add">Add item</button>
+<p id="total" aria-live="polite"></p>
+<button class="main" id="print">Print or save as PDF</button>
+</main>
+<script>
+const items=document.getElementById('items'),cur=document.getElementById('cur');
+function total(){
+  let s=0;
+  for(const r of items.children) s+=(+r.querySelector('.q').value||0)*(+r.querySelector('.p').value||0);
+  document.getElementById('total').textContent='Total: '+s.toFixed(2)+' '+cur.value;
+}
+function add(){
+  const r=document.createElement('div');
+  r.className='row';
+  r.innerHTML='<input aria-label="Item"><input class="q" type="number" min="0" value="1" aria-label="Quantity"><input class="p" type="number" min="0" step="0.01" aria-label="Price"><button aria-label="Remove item">×</button>';
+  r.querySelector('button').onclick=()=>{r.remove();total()};
+  items.append(r);total();
+}
+document.getElementById('add').onclick=add;
+document.getElementById('print').onclick=()=>window.print();
+document.addEventListener('input',total);
+document.getElementById('date').valueAsDate=new Date();
+add();
+</script>
+</body>
+</html>
